@@ -25,7 +25,6 @@
         const statusEl = document.getElementById('status');
         const commandEl = document.getElementById('last-command');
 
-        // Détermine le protocole WebSocket (ws:// pour http, wss:// pour https)
         const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
         const ws = new WebSocket(`${protocol}://${window.location.host}`);
 
@@ -35,7 +34,6 @@
             statusEl.style.background = '#e0ffe0';
         };
 
-        // Écoute les messages/réponses venant du serveur
         ws.onmessage = (event) => {
             console.log('Réponse du serveur:', event.data);
             commandEl.textContent = `Réponse reçue : ${event.data}`;
@@ -53,7 +51,6 @@
             if (ws.readyState !== ws.OPEN) return;
 
             let command = {};
-            // Traduit la touche pressée en commande
             switch (event.key) {
                 case 'ArrowUp':
                     command = { move: 'UP' };
@@ -67,22 +64,20 @@
                 case 'ArrowRight':
                     command = { move: 'RIGHT' };
                     break;
-                case ' ': // Barre d'espace
+                case ' ': 
                     command = { action: 'COLLECT' };
-                    event.preventDefault(); // Empêche la page de défiler
+                    event.preventDefault(); 
                     break;
                 case 'b':
                 case 'B':
                     command = { action: 'BOMB', bombType: 'proximity' };
                     break;
                 default:
-                    return; // Ne rien envoyer pour les autres touches
+                    return; 
             }
             
             const commandString = JSON.stringify(command);
-            // Envoie la commande au serveur via WebSocket
             ws.send(commandString);
-            // Affiche la dernière commande envoyée pour feedback
             commandEl.textContent = `Commande envoyée : ${commandString}`;
         });
     </script>
