@@ -13,53 +13,37 @@ const wss = new WebSocketServer({ server });
 
 const port = 3000;
 
-// Servir un fichier client simple pour le test
+app.use(express.json());
+
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Gérer les connexions WebSocket
 wss.on('connection', (ws) => {
-  console.log('Client connected');
-
-  ws.on('message', (message) => {
-    try {
-      const command = JSON.parse(message);
-      console.log('Received command:', command);
-
-      // Ici, vous traiteriez la commande et construiriez la réponse finale.
-      // Pour l'instant, nous allons simplement la renvoyer à tous les clients.
-      const response = {
-        move: command.move || 'STAY',
-        action: command.action || 'NONE',
-      };
-
-      if (command.action === 'BOMB') {
-        response.bombType = command.bombType || 'proximity'; // 'proximity' par défaut
-      }
-
-      // Diffuser la commande formatée à tous les clients connectés (y compris l'expéditeur)
-      wss.clients.forEach((client) => {
-        if (client.readyState === client.OPEN) {
-          client.send(JSON.stringify(response));
-        }
-      });
-
-    } catch (error) {
-      console.error('Failed to process message:', error);
-    }
-  });
-
-  ws.on('close', () => {
-    console.log('Client disconnected');
-  });
+  console.log('Client (WebSocket) connected');
 });
 
-// Démarrer le serveur
+
+app.post('/action', (req, res) => {
+  const command = req.body;
+  console.log('Received HTTP command:', command);
+
+  const response = {
+    move: command.move || 'STAY',
+    action: command.action || 'NONE',
+  };
+
+  if (command.action === 'BOMB') {
+    response.bombType = command.bombType || 'proximity';
+  }
+  res.json(response);
+});
+
+
 if (process.env.NODE_ENV !== 'test') {
   server.listen(port, () => {
-    console.log(`Server with WebSocket listening on http://localhost:${port}`);
+    console.log(`Server listening on http://localhost:${port}`);
   });
 }
 
-export { app, server, wss }; // Exporter pour les tests
+export { app, server, wss };
